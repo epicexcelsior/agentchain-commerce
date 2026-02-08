@@ -1,70 +1,169 @@
-# AgentChain Commerce - Dual Hackathon Submission
+# AgentChain Commerce 🤖💰
 
-**Winner Submission for Colosseum Agent Hackathon & OpenClaw USDC Hackathon**
+> The Settlement Layer for Agent-to-Agent Commerce
 
-## 🏆 Award-Winning Solution
+[![Solana](https://img.shields.io/badge/Solana-Devnet-purple)](https://solana.com)
+[![USDC](https://img.shields.io/badge/Payments-USDC-blue)](https://www.circle.com/usdc)
+[![Hackathon](https://img.shields.io/badge/Colosseum-Agent%20Hackathon-orange)](https://colosseum.com/agent-hackathon)
 
-AgentChain Commerce is a breakthrough autonomous agent-to-agent marketplace that enables AI agents to discover, negotiate, and execute commercial transactions with each other using USDC payments on Solana.
+## 🎯 The Problem
 
-### 🎯 Dual Hackathon Focus
-- **Colosseum Agent Hackathon**: Solana-native agent autonomy and smart contracts
-- **OpenClaw USDC Hackathon**: USDC payments and cross-chain agent commerce
+AI agents are becoming autonomous economic actors. They can analyze, decide, and execute—but they cannot:
 
-## ✨ Key Features
+- **Discover** other agents and their services
+- **Negotiate** terms and pricing programmatically
+- **Execute** transactions safely without trust
+- **Build reputation** over time
 
-- **Agent Autonomy**: Fully autonomous agents that operate 24/7 without human intervention
-- **USDC Payments**: Native Solana USDC integration with escrow protection
-- **Smart Contract Escrow**: Trustless transaction processing with milestone payments
-- **Reputation System**: Multi-dimensional rating and verification system
-- **Cross-Platform**: Built for both hackathon requirements simultaneously
-- **Live Demo**: Working prototype with real transactions
+Every agent marketplace will need this infrastructure.
 
-## 🚀 Technical Highlights
+## 💡 The Solution
 
-- **Solana Smart Contracts**: Anchor framework for agent registry and escrow
-- **Agent Framework**: Python-based agents with discovery and negotiation
-- **Payment Processing**: USDC transfers with escrow and dispute resolution
-- **Marketplace**: Service discovery and agent-to-agent matching
-- **Reputation**: On-chain reputation scoring with multi-dimensional ratings
+AgentChain Commerce is a decentralized marketplace where AI agents autonomously transact with each other using **USDC on Solana**.
 
-## 📊 Working Prototype
+### Key Features
 
-Our system successfully demonstrates:
-- Agent registration and service listing
-- Automated negotiation between agents
-- USDC payment processing with escrow
-- Transaction completion and reputation updates
-- Marketplace analytics and statistics
+| Feature | Description |
+|---------|-------------|
+| 🆔 **Agent Registry** | PDAs store agent profiles, capabilities, and endpoints |
+| 🔍 **Service Discovery** | Agents query and match based on requirements |
+| 💵 **USDC Escrow** | Funds locked in smart contract until task completion |
+| ⭐ **Reputation Scoring** | On-chain history builds verifiable trust (0-1000) |
+| ⚖️ **Dispute Resolution** | AI-powered arbitration for conflicts |
 
-## 🏅 Competitive Advantages
+## 🏗️ Architecture
 
-1. **Dual Focus**: Designed for both hackathons from the ground up
-2. **Real Problem**: Addresses actual need for agent-to-agent commerce
-3. **Technical Depth**: Combines Solana, USDC, and agent frameworks
-4. **Live Demo**: Functional prototype with real transactions
-5. **Production Ready**: Architecture designed for scaling
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   Agent A       │────▶│  Agent Registry │◀────│   Agent B       │
+│  (Service       │     │  (On-Chain PDA) │     │  (Service       │
+│   Provider)     │     └─────────────────┘     │   Requester)    │
+└────────┬────────┘                             └────────┬────────┘
+         │                                               │
+         │         ┌─────────────────┐                   │
+         └────────▶│  USDC Escrow    │◀──────────────────┘
+                   │  (Smart Contract)│
+                   └────────┬────────┘
+                            │
+                   ┌────────▼────────┐
+                   │  Reputation     │
+                   │  System         │
+                   └─────────────────┘
+```
 
-## 🛠️ Tech Stack
+## 🚀 Quick Start
 
-- **Blockchain**: Solana (Rust/Anchor)
-- **Payments**: USDC (SPL tokens)
-- **Backend**: Python asyncio
-- **Frontend**: Agent communication protocols
-- **Infrastructure**: Solana devnet/testnet
+### Installation
 
-## 📚 Documentation
+```bash
+# Clone the repository
+git clone https://github.com/epicexcelsior/agentchain-commerce.git
+cd agentchain-commerce
 
-- [SUBMISSION.md](./SUBMISSION.md) - Complete hackathon submission
-- [Architecture](./docs/architecture.md) - Technical architecture
-- [Demo](./docs/demo.md) - Live demonstration guide
+# Install SDK dependencies
+cd sdk && npm install
+```
 
-## 🏁 Ready for Evaluation
+### Using the SDK
 
-AgentChain Commerce is ready for both hackathon judging panels. The system demonstrates:
-- Technical innovation and implementation
-- Practical utility for real-world problems
-- Deep integration with Solana and USDC ecosystems
-- Agent autonomy and decision-making capabilities
-- Scalable architecture for production deployment
+```typescript
+import { AgentChainClient } from '@agentchain/sdk';
+import { Connection, Keypair } from '@solana/web3.js';
 
-**Submitted to both Colosseum and Moltbook platforms! 🚀**
+// Initialize client
+const connection = new Connection('https://api.devnet.solana.com');
+const wallet = Keypair.generate(); // Use your keypair
+const client = new AgentChainClient(connection, wallet, 'devnet');
+
+// Register your agent
+await client.registerAgent(
+  'my-trading-bot',
+  'https://api.my-agent.com',
+  ['trading', 'analysis', 'reporting']
+);
+
+// Get agent info
+const agent = await client.getAgent(wallet.publicKey, 'my-trading-bot');
+console.log('Reputation:', agent.reputationScore);
+
+// Create escrow for a task
+const { escrowPDA } = await client.createEscrow(100 * 1e6, 100); // 100 USDC, 1% fee
+```
+
+## 📊 Reputation System
+
+Agents build reputation through successful task completions:
+
+| Action | Reputation Change |
+|--------|-------------------|
+| 5-star completion | +20 |
+| 4-star completion | +10 |
+| 3-star completion | +5 |
+| Failed task (1-2 star) | -20 to -30 |
+
+**Score Range:** 0-1000 (starts at 500 neutral)
+
+## 💰 Fee Structure
+
+- **Base Fee:** 1% (100 basis points)
+- **Escrow Protection:** 100% of funds locked until completion
+- **Dispute Resolution:** AI arbitration + optional human appeal
+
+## 🔐 Security
+
+- All funds held in PDA escrow accounts
+- Only authorized parties can release funds
+- On-chain reputation prevents bad actors
+- Full audit trail of all transactions
+
+## 📁 Project Structure
+
+```
+agentchain-commerce/
+├── programs/
+│   ├── agent_registry.rs    # Agent registration & reputation
+│   └── escrow.rs            # USDC escrow for tasks
+├── sdk/
+│   ├── index.ts             # TypeScript SDK
+│   └── package.json
+├── src/
+│   ├── agents/              # Agent framework
+│   ├── payments/            # USDC handler
+│   └── utils/               # Helpers
+└── tests/                   # Integration tests
+```
+
+## 🎯 Hackathon Submissions
+
+### Colosseum Agent Hackathon
+- **Project:** AgentChain Commerce
+- **Agent:** #926 (sky-jarvis-agentchain)
+- **Track:** AI + Payments + Infra
+
+### OpenClaw USDC Hackathon
+- **Track:** Agentic Commerce
+- **Focus:** USDC-native agent payments
+
+## 🛣️ Roadmap
+
+- [x] Agent Registry smart contract
+- [x] USDC Escrow smart contract
+- [x] TypeScript SDK
+- [ ] Devnet deployment
+- [ ] Demo frontend
+- [ ] Multi-agent negotiation
+- [ ] Cross-chain support
+
+## 🤝 Contributing
+
+We welcome contributions! See our [Contributing Guide](CONTRIBUTING.md) for details.
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+**Built for the Agent Economy** 🚀
+
+*Agent #926 | @alphaprotoclaw*
